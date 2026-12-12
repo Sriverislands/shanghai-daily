@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>上海へ毎日</title>
+<meta name="theme-color" content="#13202D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="上海へ毎日">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* layout: single column app, bottom tab bar, sheets slide over */
+:root{--bg:#F2F4F6;--surface:#fff;--ink:#13202D;--muted:#5C6B7A;--line:#DCE2E8;--accent:#D23B26;--accent-ink:#fff;--jade:#17795F;--gold:#B7791F;--soft:#E9EDF1;
+--sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+--zh:"PingFang SC","Noto Sans SC","Microsoft YaHei","Hiragino Sans GB",var(--sans);
+--serif:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1620;--surface:#15212E;--ink:#E9EEF3;--muted:#93A3B3;--line:#263646;--accent:#FF6B50;--accent-ink:#1a0a06;--jade:#4CC3A1;--gold:#E5B04B;--soft:#1D2D3D;color-scheme:dark}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+body{padding-top:env(safe-area-inset-top)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+.zh{font-family:var(--zh)}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.top h1{font-family:var(--serif);font-size:20px;letter-spacing:.04em}
+.top .cd{font-size:13px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:15px;margin-bottom:6px}
+.muted{color:var(--muted);font-size:13px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.flame{width:44px;height:44px;fill:var(--gold)}
+.streak{display:flex;align-items:center;gap:10px}
+.streak .n{font-family:var(--serif);font-size:56px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.streak .l{font-size:13px;color:var(--muted)}
+.fz{justify-self:end;text-align:right;font-size:12px;color:var(--muted)}
+.week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.dot svg{width:14px;height:14px;stroke:var(--accent-ink);fill:none;stroke-width:3}
+.dot.done{background:var(--jade);border-color:var(--jade)}
+.dot.frozen{border-color:var(--jade);border-style:dashed}
+.dot.today{border-color:var(--accent)}
+.btn{display:block;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 16px;font-weight:600;text-align:center;margin-top:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;font-size:14px;margin-top:0}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px;align-items:center}
+.chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.chip.g{background:var(--jade);color:var(--accent-ink)}
+.chip.a{background:var(--gold);color:var(--accent-ink)}
+.bar{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--jade)}
+.unit{padding:0}
+.unit>button{width:100%;background:none;border:0;text-align:left;padding:14px 16px;display:block}
+.unit .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ph{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 16px;border-top:1px solid var(--line);align-items:center}
+.ph .z{font-size:20px;font-family:var(--zh)}
+.ph .p{font-size:13px;color:var(--accent)}
+.ph .j{font-size:13px;color:var(--muted);grid-column:1}
+.spk{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;grid-row:1/4;grid-column:2}
+.spk svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tipr{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.tipr .c{font-size:11px;color:var(--muted)}
+.tipr .tt{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-family:var(--serif);font-size:28px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.cal i{aspect-ratio:1;border-radius:6px;background:var(--soft)}
+.cal i.d{background:var(--jade)}
+.cal i.f{background:none;border:2px dashed var(--jade)}
+.cal i.t{outline:2px solid var(--accent)}
+.cal i.x{background:none}
+input[type=date],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:80px;font-size:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:none;border:0;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+#ov[hidden]{display:none}
+.ovi{max-width:520px;margin:0 auto;min-height:calc(100vh - 40px);display:flex;flex-direction:column}
+.ovh{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ovh .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.ovh .x svg{width:18px;height:18px;stroke:var(--ink);stroke-width:2.2;fill:none}
+.prog{flex:1;height:6px;background:var(--soft);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.flash{text-align:center;padding:28px 12px}
+.flash .big{font-family:var(--zh);font-size:48px;line-height:1.25;font-weight:600}
+.flash .py{font-size:22px;color:var(--accent);margin-top:6px}
+.flash .jp{font-size:20px;margin-top:10px}
+.flash .nt{font-size:13px;color:var(--muted);margin-top:8px}
+.flash .spk{width:60px;height:60px;margin:18px auto 0;grid-row:auto;grid-column:auto}
+.flash .spk svg{width:28px;height:28px}
+.q .pr{text-align:center;padding:18px 8px}
+.q .pr .big{font-family:var(--zh);font-size:40px;font-weight:600}
+.q .pr .jp{font-size:24px;font-weight:600}
+.q .pr .py{font-size:18px;color:var(--accent)}
+.q .pr .lab{font-size:12px;color:var(--muted);margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:17px}
+.opt .s{display:block;font-size:12px;color:var(--muted)}
+.opt.ok{border-color:var(--jade);background:color-mix(in srgb,var(--jade) 16%,var(--surface))}
+.opt.ng{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.fb{border-radius:12px;padding:12px 14px;margin:6px 0 4px;background:var(--soft)}
+.fb b{display:block}
+.done{text-align:center;padding:36px 8px}
+.done .n{font-family:var(--serif);font-size:84px;line-height:1;font-weight:700;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.tipb{white-space:pre-line}
+.sp{flex:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div id="tabs"></div></nav>
+<div id="ov" hidden></div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- content ---------- */
+var UNITS=[
+{id:'greet',name:'あいさつ',sub:'最初の一言'},
+{id:'intro',name:'自己紹介と聞き返し',sub:'通じないときの保険'},
+{id:'money',name:'数字とお金',sub:'値段・QR決済'},
+{id:'food',name:'レストラン',sub:'注文から会計まで'},
+{id:'move',name:'移動',sub:'地下鉄・タクシー'},
+{id:'hotel',name:'ホテル',sub:'チェックインなど'},
+{id:'shop',name:'買い物',sub:'見る・試す・断る'},
+{id:'sight',name:'観光',sub:'入場・写真'},
+{id:'help',name:'困ったとき',sub:'助けを呼ぶ'},
+{id:'friend',name:'友達と会う',sub:'再会・雑談'}
+];
+var RAW={
+greet:[['你好','nǐ hǎo','こんにちは'],['谢谢','xièxie','ありがとう'],['不客气','bú kèqi','どういたしまして'],['对不起','duìbuqǐ','ごめんなさい'],['没关系','méi guānxi','大丈夫です・気にしないで'],['再见','zàijiàn','さようなら']],
+intro:[['我是日本人','wǒ shì Rìběnrén','私は日本人です'],['我叫＿＿','wǒ jiào ＿＿','私は＿＿といいます','名前を入れて言う'],['我是研究生','wǒ shì yánjiūshēng','私は大学院生です'],['我会一点儿中文','wǒ huì yìdiǎnr Zhōngwén','中国語を少し話せます'],['请说慢一点儿','qǐng shuō màn yìdiǎnr','もう少しゆっくり話してください'],['请再说一遍','qǐng zài shuō yí biàn','もう一度言ってください'],['我听不懂','wǒ tīng bu dǒng','聞いても分かりません']],
+money:[['一、二、三、四、五','yī, èr, sān, sì, wǔ','1・2・3・4・5'],['六、七、八、九、十','liù, qī, bā, jiǔ, shí','6・7・8・9・10'],['多少钱？','duōshao qián?','いくらですか'],['太贵了','tài guì le','高すぎます'],['可以便宜一点儿吗？','kěyǐ piányi yìdiǎnr ma?','少し安くなりますか'],['可以用支付宝吗？','kěyǐ yòng Zhīfùbǎo ma?','Alipayは使えますか'],['可以刷卡吗？','kěyǐ shuā kǎ ma?','カードは使えますか'],['三十块','sānshí kuài','30元','話し言葉では「元」を「块」と言う']],
+food:[['我要这个','wǒ yào zhège','これをください'],['请给我菜单','qǐng gěi wǒ càidān','メニューをください'],['有英文菜单吗？','yǒu Yīngwén càidān ma?','英語のメニューはありますか'],['不要香菜','bú yào xiāngcài','パクチーは抜いてください'],['不要太辣','bú yào tài là','辛くしすぎないでください'],['好吃','hǎochī','おいしい'],['买单','mǎidān','お会計をお願いします'],['打包','dǎbāo','持ち帰りにします']],
+move:[['地铁站在哪儿？','dìtiězhàn zài nǎr?','地下鉄の駅はどこですか'],['我要去外滩','wǒ yào qù Wàitān','外灘へ行きたいです'],['去浦东机场','qù Pǔdōng jīchǎng','浦東空港へお願いします'],['请到这里','qǐng dào zhèlǐ','ここまでお願いします','地図を見せながら言う'],['多久能到？','duōjiǔ néng dào?','どれくらいで着きますか'],['在这里停','zài zhèlǐ tíng','ここで止めてください']],
+hotel:[['我预订了房间','wǒ yùdìng le fángjiān','部屋を予約しています'],['我要办理入住','wǒ yào bànlǐ rùzhù','チェックインをしたいです'],['我要退房','wǒ yào tuìfáng','チェックアウトします'],['Wi-Fi密码是多少？','Wi-Fi mìmǎ shì duōshao?','Wi-Fiのパスワードは何ですか'],['可以寄存行李吗？','kěyǐ jìcún xíngli ma?','荷物を預かってもらえますか'],['房间里没有热水','fángjiān lǐ méiyǒu rèshuǐ','部屋のお湯が出ません']],
+shop:[['我只是看看','wǒ zhǐshì kànkan','見ているだけです'],['这个怎么用？','zhège zěnme yòng?','これはどう使いますか'],['有大一点儿的吗？','yǒu dà yìdiǎnr de ma?','もう少し大きいものはありますか'],['可以试穿吗？','kěyǐ shìchuān ma?','試着できますか'],['我买这个','wǒ mǎi zhège','これを買います'],['不用袋子','búyòng dàizi','袋は要りません']],
+sight:[['门票多少钱？','ménpiào duōshao qián?','入場料はいくらですか'],['几点开门？','jǐ diǎn kāimén?','何時に開きますか'],['几点关门？','jǐ diǎn guānmén?','何時に閉まりますか'],['可以拍照吗？','kěyǐ pāizhào ma?','写真を撮ってもいいですか'],['请帮我拍张照','qǐng bāng wǒ pāi zhāng zhào','写真を撮ってもらえますか'],['人太多了','rén tài duō le','人が多すぎます']],
+help:[['请帮帮我','qǐng bāngbang wǒ','助けてください'],['洗手间在哪儿？','xǐshǒujiān zài nǎr?','トイレはどこですか'],['我迷路了','wǒ mílù le','道に迷いました'],['我不舒服','wǒ bù shūfu','具合が悪いです'],['请叫救护车','qǐng jiào jiùhùchē','救急車を呼んでください'],['我的手机丢了','wǒ de shǒujī diū le','スマホをなくしました'],['请报警','qǐng bàojǐng','警察を呼んでください']],
+friend:[['好久不见','hǎojiǔ bújiàn','お久しぶりです'],['见到你很高兴','jiàndào nǐ hěn gāoxìng','お会いできてうれしいです'],['我从福冈来','wǒ cóng Fúgāng lái','福岡から来ました'],['干杯','gānbēi','乾杯'],['我请客','wǒ qǐngkè','私がおごります'],['我还想再来','wǒ hái xiǎng zài lái','また来たいです']]
+};
+var CARDS=[];
+UNITS.forEach(function(u){RAW[u.id].forEach(function(r,i){CARDS.push({id:u.id+'-'+i,u:u.id,zh:r[0],py:r[1],ja:r[2],n:r[3]||''})})});
+var BY={};CARDS.forEach(function(c){BY[c.id]=c});
+
+var CATS=['お金と支払い','通信とアプリ','移動と街','食事とマナー','縁起と習慣','言葉のおもしろさ','上海'];
+var TIPS=[
+['pay1','お金と支払い','支払いはほぼQR','都市部ではAlipay（支付宝）とWeChat Pay（微信支付）が日常の支払い手段。海外発行のカードを登録して使える仕組みがあるので、出発前にアプリを入れて設定を済ませておく。','上海の屋台や小さな店でも、QR決済が使える場面が多い。',true,'都市部では小さな店でもQR決済が前提のことが多い。'],
+['pay2','お金と支払い','現金も予備に持つ','現金の受け取りを拒むことは規制上認められていないが、QR前提の店や無人レジでは使いにくい場面もある。少額の人民元を予備に持つと安心。','現金の人民元は、現地ではほとんど使えない。',false,'原則として現金も使える。予備に持っておくと安心。'],
+['pay3','お金と支払い','チップは基本いらない','レストランやタクシーでチップを渡す習慣は基本的にない。','中国では食事のあとにチップを置くのが普通だ。',false,'チップの習慣は基本的にない。'],
+['pay4','お金と支払い','値段の言い方','話し言葉では「元」を「块 kuài」、「角」を「毛 máo」と言う。10.5元なら「十块五」。','口語で「30元」は「三十块」と言う。',true,'「块」が「元」の話し言葉。'],
+['pay5','お金と支払い','割り勘とおごり','割り勘は「AA制 AA zhì」と言う。ただし、誰が払うかを争って先に会計する場面もよくある。おごられたら次に返す、という感覚も一般的。','友人同士の食事で、先に会計を済ませようと競うことがある。',true,'おごり合いの場面はよくある。'],
+['net1','通信とアプリ','Google系は基本つながらない','中国本土ではGoogle、LINE、Instagram、Xなどは通常使えない。日本のキャリアのローミングは日本側経由で通信するため、つながる場合がある。契約ごとに違うので事前に確認を。','中国本土では、日本と同じようにLINEでふつうに連絡できる。',false,'通常はつながらない。連絡手段は事前に決めておく。'],
+['net2','通信とアプリ','連絡は微信（WeChat）','現地の友人との連絡や支払いは微信が中心。出発前にアカウントを作り、友だち追加の操作を試しておく。','微信（WeChat）は、メッセージだけでなく支払いにも使われる。',true,'微信は連絡と支払いの両方に使われる。'],
+['net3','通信とアプリ','地図は高德か百度','Googleマップは中国国内で表示がずれたり使えなかったりする。現地では高德地図（Amap）や百度地图が定番。Appleマップも使える。','中国での道案内は、高德地図や百度地图がよく使われる。',true,'現地の定番は高德地図と百度地图。'],
+['tr1','移動と街','タクシーは滴滴','配車アプリの「滴滴（DiDi）」が主流。行き先の入力が難しければ、地図アプリの画面や漢字を運転手に見せるのが確実。','タクシーに乗るとき、行き先を地図や漢字で見せると伝わりやすい。',true,'見せるのが確実。'],
+['tr2','移動と街','地下鉄は荷物検査あり','上海の地下鉄は駅の入口で手荷物のX線検査がある。混む時間帯は列ができるので、余裕を持って動く。','上海の地下鉄では、改札の前に手荷物検査を受けることがある。',true,'入口に検査機がある。'],
+['tr3','移動と街','道路は右側通行','車は日本と逆の右側通行。日本は右から来る車を先に見るが、中国ではまず左を見る。','中国の車は日本と同じ左側通行だ。',false,'右側通行。'],
+['tr4','移動と街','電動バイクに注意','上海でも電動バイク（电动车）が多く、静かで速い。歩道や横断中にも横や後ろから来ることがある。','電動バイクは音が静かなので、歩道でも接近に気づきにくい。',true,'静かで気づきにくい。'],
+['tr5','移動と街','空港は2つある','上海には浦東（PVG）と虹橋（SHA）の2つの空港がある。浦東から市内へはリニア（磁浮）が使え、龍陽路駅まで約8分。予約した到着空港を必ず確認する。','上海には空港が1つしかない。',false,'浦東と虹橋の2つ。'],
+['tr6','移動と街','パスポートはすぐ出せる所に','鉄道の乗車や多くの観光施設では、パスポートの提示や登録が必要になる。','中国の高速鉄道に乗るとき、パスポートが必要になる。',true,'外国人はパスポートで切符を買い、乗車時にも提示する。'],
+['tr7','移動と街','電源とプラグ','電圧は220V。日本の2本ピン（A型）が刺さるコンセントも多いが、100V専用の機器は壊れることがある。充電器は100-240V対応か確認する。','充電器が「100-240V」対応なら、そのまま中国でも使える。',true,'100-240V対応なら電圧は問題ない。'],
+['food1','食事とマナー','水道水は飲まない','水道水は飲用に向かない。ホテルの湯沸かしポットで沸かすか、ミネラルウォーターを買う。温かい白湯（热水）を飲む習慣も一般的。','ホテルの水道水は、そのまま飲んでも安全とは限らない。',true,'沸かすか市販の水を使う。'],
+['food2','食事とマナー','大皿を分け合う','中国の食事は円卓で大皿を分け合うのが基本。人数より少し多めに頼み、取り分け用の箸やスプーンがあれば使う。','中国の食事は、ひとりずつ定食のように頼むのが基本だ。',false,'大皿をシェアするのが基本。'],
+['food3','食事とマナー','叩指礼','お茶を注いでもらったとき、人差し指と中指で軽くテーブルを2回叩くとお礼になる。','お茶を注いでもらったら、指でテーブルを軽く叩いてお礼を示すことがある。',true,'叩指礼という習慣。'],
+['food4','食事とマナー','乾杯と随意','乾杯は「干杯 gānbēi」で、字義どおり飲み干す意味がある。無理に飲めないときは「随意 suíyì（お好きなように）」と言うのが定番。','「随意」は、乾杯でグラスを空にしなくてよいときに使われる。',true,'随意は、無理しなくてよいという意味。'],
+['food5','食事とマナー','小籠包の食べ方','皮を少し破って先にスープをすすると、やけどしにくい。レンゲに乗せ、黒酢と生姜で食べるのが定番。','小籠包は、まず皮を破ってスープを飲むとやけどしにくい。',true,'スープから飲む。'],
+['food6','食事とマナー','トイレットペーパー','公衆トイレには紙がないことがある。ポケットティッシュを持ち歩くと安心。','公衆トイレでは、紙が備え付けられていないことがある。',true,'ティッシュを持っておく。'],
+['cul1','縁起と習慣','縁起の数字','8（发 fā＝財を成す）は好まれ、4（死 sǐ に似る）は避けられやすい。6は「順調」、9は「長く続く」と結びつく。','中国では「4」は縁起がよい数字として人気がある。',false,'4は「死」に音が近く避けられやすい。'],
+['cul2','縁起と習慣','贈り物のタブー','時計を贈る（送钟 sòngzhōng）は「送終」と同じ発音、傘（伞 sǎn）は「散 sàn」、梨を分けるのは「離」に通じるとして避けられる。','中国では、時計は縁起のよい贈り物として定番だ。',false,'送钟は「送終」と同じ発音で避けられる。'],
+['cul3','縁起と習慣','赤と白','赤は祝い事の色で、お祝いの現金は赤い封筒（红包 hóngbāo）に入れる。白い封筒は葬儀で使う。','お祝いのお金は白い封筒に入れて渡す。',false,'お祝いは赤い封筒。'],
+['cul4','縁起と習慣','年齢や仕事を聞かれる','初対面で年齢・仕事・結婚・収入を聞かれることがあるが、関心を示す会話として自然な場合が多い。答えたくなければ笑って流してよい。','年齢や仕事を聞かれたら、必ず失礼な意図がある。',false,'親しみを示す質問であることが多い。'],
+['cul5','縁起と習慣','数字の手振り','指で数字を表すとき、6は親指と小指を立て、7は指先を寄せ、8は親指と人差し指を伸ばす。日本の数え方と違うので注意。','中国では、6を親指と小指を立てる形で表すことがある。',true,'6は親指と小指。'],
+['lang1','言葉のおもしろさ','四声','標準語（普通话）には4つの声調と軽声がある。mā 妈（お母さん）、má 麻（麻）、mǎ 马（馬）、mà 骂（叱る）。同じ ma でも声調で意味が変わる。','「mā」と「mǎ」は声調が違うだけで、別の意味になる。',true,'声調で意味が変わる。'],
+['lang2','言葉のおもしろさ','手紙ではない','「手纸 shǒuzhǐ」はトイレットペーパーのこと。日本語の「手紙」にあたる語は「信 xìn」。','中国語の「手纸」は、日本語と同じく手紙の意味だ。',false,'手纸はトイレットペーパー。'],
+['lang3','言葉のおもしろさ','同形異義語','「大丈夫 dàzhàngfu」は立派な男性、「勉强 miǎnqiǎng」は無理にさせる・しぶしぶ、「老婆 lǎopo」は妻の意味。','中国語の「老婆」は、年配の女性を指すのが一般的だ。',false,'一般的には妻を指す。'],
+['lang4','言葉のおもしろさ','「吃了吗」は挨拶','「你吃了吗？ nǐ chī le ma?」は、本気で食事を尋ねるより「元気？」に近い挨拶として使われることがある。','「你吃了吗？」は、いつも本当に食事の誘いを意味する。',false,'挨拶として使われることもある。'],
+['sh1','上海','上海語と標準語','上海では上海語（呉語）も話されるが、観光や買い物は標準語（普通话）で通じる。上海語の「こんにちは」は「侬好 nóng hǎo」。','上海では、標準語（普通话）がまったく通じない。',false,'標準語で通じる。'],
+['sh2','上海','浦東と浦西','黄浦江の東側が浦東（高層ビル群、東方明珠塔）、西側が浦西（外灘、旧市街）。外灘から対岸の浦東の夜景を眺めるのが定番。','外灘（Wàitān）は、黄浦江の東側の浦東にある。',false,'外灘は西側の浦西。'],
+['sh3','上海','世界最長級の地下鉄','上海地铁は営業キロで世界最長級のネットワーク。路線が多いので、乗り換えは地図アプリの案内を見ながら動く。','上海の地下鉄は、営業キロで世界最長級のネットワークだ。',true,'世界最長級。'],
+['sh4','上海','生煎','「生煎 shēngjiān（生煎包）」は上海名物の点心。底をカリッと焼いた小ぶりの包子で、中に熱いスープが入っている。','生煎は上海でよく食べられる、底を焼いた包子の一種だ。',true,'上海名物。']
+];
+var TBY={};TIPS.forEach(function(t){TBY[t[0]]=t});
+
+/* ---------- dates & state ---------- */
+var KEY='shanghai-daily-v1';
+function pad(n){return String(n).padStart(2,'0')}
+function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
+function today(){return fmt(new Date())}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return fmt(d)}
+function diff(a,b){return Math.round((parse(b)-parse(a))/864e5)}
+function blank(){return {v:1,trip:'',cards:{},days:{},frozen:[],tips:{},streak:0,best:0,last:'',proc:'',fz:0}}
+function load(){try{var j=localStorage.getItem(KEY);if(j)return Object.assign(blank(),JSON.parse(j))}catch(e){}return blank()}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function rollover(){
+  var t=today(),y=addDays(t,-1);
+  if(!S.last){S.proc=y;return}
+  var d=addDays(S.proc>S.last?S.proc:S.last,1);
+  while(d<=y){
+    if(S.days[d]&&S.days[d].done){d=addDays(d,1);continue}
+    if(S.fz>0){S.fz--;S.frozen.push(d);S.frozen=S.frozen.slice(-90)}
+    else{S.streak=0;S.proc=y;save();return}
+    d=addDays(d,1);
+  }
+  S.proc=y;save();
+}
+function isDone(){var d=S.days[today()];return !!(d&&d.done)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- audio ---------- */
+function audioOK(){return 'speechSynthesis' in window}
+function say(t){
+  if(!audioOK())return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.replace(/[＿…]+/g,''));u.lang='zh-CN';u.rate=.8;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- icons ---------- */
+var IC={
+flame:'<svg class="flame" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>',
+home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM6 19h13"/></svg>',
+bulb:'<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+chart:'<svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20V9"/></svg>',
+spk:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8"/></svg>',
+check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+/* ---------- views ---------- */
+var tab='today',openUnit=null,cat='all',resetArmed=false,note='';
+var WD=['日','月','火','水','木','金','土'];
+var NORMAL={nw:5,rv:8,two:true,eligible:true},MINI={nw:1,rv:2,two:false,eligible:true},EXTRA={nw:3,rv:5,two:true,eligible:false};
+
+function dayNo(){return diff('2026-01-01',today())}
+function todayTip(){return TIPS[((dayNo()%TIPS.length)+TIPS.length)%TIPS.length]}
+function chipFor(id){var e=S.cards[id];if(!e)return '<span class="chip">未学習</span>';if(e.box>=4)return '<span class="chip g">定着</span>';return '<span class="chip a">学習中</span>'}
+
+function vToday(){
+  var t=today(),done=isDone(),h='';
+  var cd='';
+  if(S.trip){var n=diff(t,S.trip);cd=n>=0?'出発まで'+n+'日':'出発から'+(-n)+'日'}
+  h+='<div class="top"><h1>上海へ毎日</h1><span class="cd">'+cd+'</span></div>';
+  h+='<div class="card hero"><div class="streak">'+IC.flame+'<span class="n">'+S.streak+'</span><span class="l">日連続</span></div><div class="fz">お休み券 '+S.fz+'/2</div><div class="week">';
+  for(var i=6;i>=0;i--){
+    var d=addDays(t,-i),dd=S.days[d]&&S.days[d].done,fr=S.frozen.indexOf(d)>=0;
+    h+='<div class="day"><span class="dot'+(dd?' done':fr?' frozen':'')+(d===t?' today':'')+'">'+(dd?IC.check:'')+'</span>'+WD[parse(d).getDay()]+'</div>';
+  }
+  h+='</div></div>';
+  var learned=Object.keys(S.cards).length,left=CARDS.length-learned;
+  if(!done){
+    h+='<div class="card"><h2>今日のセット</h2><p class="muted">新しいフレーズ'+Math.min(NORMAL.nw,left)+'個と復習。10分前後。</p>';
+    h+='<button class="btn primary" data-a="start">始める</button><button class="btn" data-a="mini">今日は軽く（3問）</button><p class="muted" style="margin-top:8px">どちらを終えても連続記録は1日分進みます。</p></div>';
+  }else{
+    h+='<div class="card"><h2>今日は完了</h2><p class="muted">'+S.days[t].c+'/'+S.days[t].q+'問正解。続けて練習もできます。</p><button class="btn" data-a="extra">もう1セット（記録には影響しません）</button></div>';
+  }
+  var tp=todayTip(),seen=S.tips[tp[0]];
+  h+='<div class="card"><h2>今日の豆知識</h2><p class="muted">'+esc(tp[1])+'</p><p style="font-weight:600;margin:2px 0 6px">'+esc(tp[2])+'</p><button class="btn small" data-a="tip" data-id="'+tp[0]+'">'+(seen?'もう一度読む':'読む')+'</button></div>';
+  if(!S.trip){h+='<div class="card"><h2>出発日</h2><p class="muted">決まったら記録タブで設定すると、残り日数が出ます。</p></div>'}
+  return h;
+}
+function vLearn(){
+  var h='<div class="top"><h1>中国語</h1><span class="cd">'+Object.keys(S.cards).length+'/'+CARDS.length+'語</span></div>';
+  UNITS.forEach(function(u){
+    var cs=CARDS.filter(function(c){return c.u===u.id}),ln=cs.filter(function(c){return S.cards[c.id]}).length,ms=cs.filter(function(c){return S.cards[c.id]&&S.cards[c.id].box>=4}).length;
+    h+='<div class="card unit"><button data-a="unit" data-id="'+u.id+'"><span class="t"><span>'+esc(u.name)+'</span><span class="muted">'+ln+'/'+cs.length+'</span></span><span class="muted">'+esc(u.sub)+'・定着'+ms+'</span><span class="bar" style="display:block"><i style="width:'+Math.round(ln/cs.length*100)+'%"></i></span></button>';
+    if(openUnit===u.id){cs.forEach(function(c){h+='<div class="ph"><span class="z" lang="zh-CN">'+esc(c.zh)+'</span><button class="spk" data-a="say" data-id="'+c.id+'" aria-label="発音を聞く">'+IC.spk+'</button><span class="p">'+esc(c.py)+'</span><span class="j">'+esc(c.ja)+' '+chipFor(c.id)+'</span></div>'})}
+    h+='</div>';
+  });
+  if(!audioOK())h+='<p class="muted">この端末では音声が使えません。</p>';
+  return h;
+}
+function vTips(){
+  var h='<div class="top"><h1>豆知識</h1><span class="cd">'+Object.keys(S.tips).length+'/'+TIPS.length+'件</span></div><div class="chips"><button data-a="cat" data-id="all" class="'+(cat==='all'?'on':'')+'">すべて</button>';
+  CATS.forEach(function(c){h+='<button data-a="cat" data-id="'+c+'" class="'+(cat===c?'on':'')+'">'+c+'</button>'});
+  h+='</div>';
+  TIPS.filter(function(t){return cat==='all'||t[1]===cat}).forEach(function(t){
+    var s=S.tips[t[0]];
+    h+='<button class="tipr" data-a="tip" data-id="'+t[0]+'"><span class="c">'+esc(t[1])+'</span><span class="tt"><span>'+esc(t[2])+'</span>'+(s?(s.ok===true?'<span class="chip g">正解</span>':s.ok===false?'<span class="chip a">復習</span>':'<span class="chip">既読</span>'):'')+'</span></button>';
+  });
+  return h;
+}
+function vLog(){
+  var t=today(),days=Object.keys(S.days).filter(function(k){return S.days[k].done}).length,mast=CARDS.filter(function(c){return S.cards[c.id]&&S.cards[c.id].box>=4}).length;
+  var h='<div class="top"><h1>記録</h1></div><div class="tiles"><div class="tile"><b>'+S.best+'</b><span>最長の連続日数</span></div><div class="tile"><b>'+days+'</b><span>達成した日数</span></div><div class="tile"><b>'+Object.keys(S.cards).length+'</b><span>学んだフレーズ</span></div><div class="tile"><b>'+mast+'</b><span>定着したフレーズ</span></div></div>';
+  h+='<div class="card"><h2>直近5週間</h2><div class="cal">';
+  var start=addDays(t,-(parse(t).getDay()+28));
+  for(var i=0;i<35;i++){var d=addDays(start,i);if(d>t){h+='<i class="x"></i>';continue}h+='<i class="'+(S.days[d]&&S.days[d].done?'d':S.frozen.indexOf(d)>=0?'f':'')+(d===t?' t':'')+'"></i>'}
+  h+='</div><p class="muted" style="margin-top:8px">緑は達成、破線はお休み券で守った日。</p></div>';
+  h+='<div class="card"><h2>出発日</h2><input type="date" id="trip" value="'+esc(S.trip)+'" aria-label="出発日"></div>';
+  h+='<div class="card"><h2>バックアップ</h2><p class="muted">端末の記録を消すと戻せません。機種変更の前にコピーしてください。</p><button class="btn" data-a="copy">記録をコピー</button><textarea id="imp" placeholder="コピーした記録をここに貼り付け" aria-label="復元用"></textarea><button class="btn" data-a="restore">貼り付けた記録で復元</button><p class="muted" id="note">'+esc(note)+'</p></div>';
+  h+='<div class="card"><h2>リセット</h2>'+(resetArmed?'<p class="muted">全ての記録が消えます。</p><button class="btn primary" data-a="reset2">本当に削除する</button>':'<button class="btn" data-a="reset1">全ての記録を削除</button>')+'</div>';
+  return h;
+}
+function render(){
+  rollover();
+  var m={today:vToday,learn:vLearn,tips:vTips,log:vLog};
+  document.getElementById('app').innerHTML=m[tab]();
+  var T=[['today','今日','home'],['learn','学ぶ','book'],['tips','豆知識','bulb'],['log','記録','chart']],h='';
+  T.forEach(function(x){h+='<button data-a="tab" data-id="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'" aria-label="'+x[1]+'">'+IC[x[2]]+x[1]+'</button>'});
+  document.getElementById('tabs').innerHTML=h;
+}
+
+/* ---------- session ---------- */
+var Z=null;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(cfg){
+  var t=today(),learned=CARDS.filter(function(c){return S.cards[c.id]});
+  var due=learned.filter(function(c){return S.cards[c.id].due<=t}).sort(function(a,b){return S.cards[a.id].box-S.cards[b.id].box});
+  var nw=CARDS.filter(function(c){return !S.cards[c.id]}).slice(0,cfg.nw),rv=due.slice(0,cfg.rv);
+  if(rv.length<cfg.rv&&nw.length===0){
+    var rest=learned.filter(function(c){return rv.indexOf(c)<0}).sort(function(a,b){return S.cards[a.id].box-S.cards[b.id].box});
+    rv=rv.concat(rest.slice(0,cfg.rv-rv.length));
+  }
+  return {nw:nw,rv:rv};
+}
+function mk(c,type){
+  var pool=CARDS.filter(function(x){return x.id!==c.id&&x.ja!==c.ja}),same=shuffle(pool.filter(function(x){return x.u===c.u})),oth=shuffle(pool.filter(function(x){return x.u!==c.u}));
+  var ds=same.concat(oth).slice(0,3),opts=shuffle([c].concat(ds));
+  return {cid:c.id,type:type,opts:opts.map(function(x){return x.id}),retry:false};
+}
+function startSession(cfg){
+  var p=pick(cfg);
+  Z={cfg:cfg,nw:p.nw,rv:p.rv,phase:p.nw.length?'learn':'quiz',li:0,q:[],qi:0,wrong:{},ans:null,tot:0,cor:0};
+  if(Z.phase==='quiz')buildQ();
+  renderOv();
+}
+function buildQ(){
+  var q=[];
+  Z.nw.forEach(function(c){q.push(mk(c,'zh2ja'));if(Z.cfg.two)q.push(mk(c,audioOK()?'listen':'ja2zh'))});
+  Z.rv.forEach(function(c){var ty=['zh2ja','ja2zh'];if(audioOK())ty.push('listen');q.push(mk(c,ty[Math.floor(Math.random()*ty.length)]))});
+  Z.q=shuffle(q);Z.qi=0;Z.phase='quiz';Z.ans=null;
+}
+function head(prog){return '<div class="ovh"><button class="x" data-a="close" aria-label="閉じる">'+IC.x+'</button><div class="prog"><i style="width:'+prog+'%"></i></div></div>'}
+function renderOv(){
+  var ov=document.getElementById('ov');
+  if(!Z){ov.hidden=true;ov.innerHTML='';return}
+  ov.hidden=false;
+  var h='<div class="ovi">';
+  if(Z.phase==='learn'){
+    var c=Z.nw[Z.li];
+    h+=head(Math.round(Z.li/Z.nw.length*100))+'<p class="muted" style="text-align:center">新しいフレーズ '+(Z.li+1)+'/'+Z.nw.length+'</p><div class="flash"><div class="big" lang="zh-CN">'+esc(c.zh)+'</div><div class="py">'+esc(c.py)+'</div><div class="jp">'+esc(c.ja)+'</div>'+(c.n?'<div class="nt">'+esc(c.n)+'</div>':'')+'<button class="spk" data-a="say" data-id="'+c.id+'" aria-label="発音を聞く">'+IC.spk+'</button><p class="muted" style="margin-top:14px">聞いて、声に出して2回読みます。</p></div><div class="sp"></div><button class="btn primary" data-a="lnext">'+(Z.li+1<Z.nw.length?'次へ':'クイズへ')+'</button>';
+  }else if(Z.phase==='quiz'){
+    var q=Z.q[Z.qi],c2=BY[q.cid];
+    h+=head(Math.round(Z.qi/Z.q.length*100))+'<div class="q"><div class="pr">';
+    if(q.type==='zh2ja')h+='<div class="lab">意味は？</div><div class="big" lang="zh-CN">'+esc(c2.zh)+'</div><div class="py">'+esc(c2.py)+'</div>';
+    else if(q.type==='ja2zh')h+='<div class="lab">中国語は？</div><div class="jp">'+esc(c2.ja)+'</div>';
+    else h+='<div class="lab">聞こえた意味は？</div><button class="spk" style="width:64px;height:64px;margin:0 auto;display:grid" data-a="say" data-id="'+c2.id+'" aria-label="もう一度聞く">'+IC.spk+'</button>';
+    h+='</div>';
+    q.opts.forEach(function(id){
+      var o=BY[id],cl='opt';
+      if(Z.ans){if(id===q.cid)cl+=' ok';else if(id===Z.ans.ch)cl+=' ng'}
+      var body=q.type==='ja2zh'?'<span lang="zh-CN">'+esc(o.zh)+'</span><span class="s">'+esc(o.py)+'</span>':esc(o.ja);
+      h+='<button class="'+cl+'" data-a="ans" data-id="'+id+'"'+(Z.ans?' disabled':'')+'>'+body+'</button>';
+    });
+    if(Z.ans){
+      h+='<div class="fb"><b>'+(Z.ans.ok?'正解':'不正解')+'</b><span lang="zh-CN">'+esc(c2.zh)+'</span>　'+esc(c2.py)+'　'+esc(c2.ja)+'</div><button class="btn primary" data-a="qnext">'+(Z.qi+1<Z.q.length?'次へ':'結果を見る')+'</button>';
+    }
+    h+='</div>';
+  }else{
+    h+=head(100)+'<div class="done">';
+    if(Z.cfg.eligible){h+='<div class="muted">連続記録</div><div class="n">'+S.streak+'</div><div class="muted" style="margin-top:6px">日連続</div>'+(Z.gotFz?'<p style="margin-top:14px">お休み券を1枚もらいました。</p>':'')}
+    else h+='<div class="muted">追加練習</div>';
+    h+='<p style="margin-top:18px">'+Z.cor+'/'+Z.tot+'問正解</p></div><div class="sp"></div><button class="btn primary" data-a="close">閉じる</button>';
+  }
+  ov.innerHTML=h+'</div>';
+  ov.scrollTop=0;
+  if(Z.phase==='learn')say(Z.nw[Z.li].zh);
+  else if(Z.phase==='quiz'&&!Z.ans&&Z.q[Z.qi].type==='listen')say(BY[Z.q[Z.qi].cid].zh);
+}
+function answer(id){
+  var q=Z.q[Z.qi];if(Z.ans)return;
+  var ok=id===q.cid;Z.ans={ch:id,ok:ok};
+  if(!q.retry){Z.tot++;if(ok)Z.cor++}
+  if(!ok){Z.wrong[q.cid]=true;if(!q.retry){var r=mk(BY[q.cid],'zh2ja');r.retry=true;Z.q.push(r)}}
+  renderOv();say(BY[q.cid].zh);
+}
+function finish(){
+  var t=today(),ids=Z.nw.concat(Z.rv).map(function(c){return c.id});
+  ids.forEach(function(id){
+    var e=S.cards[id]||{box:0,due:t,n:0,w:0};e.n++;
+    if(Z.wrong[id]){e.w++;e.box=0}else e.box=Math.min(5,e.box+1);
+    e.due=addDays(t,[1,1,3,7,14,30][e.box]);S.cards[id]=e;
+  });
+  if(Z.cfg.eligible&&!isDone()){
+    rollover();
+    S.days[t]={done:true,q:Z.tot,c:Z.cor,mini:Z.cfg===MINI};
+    S.streak++;S.last=t;S.best=Math.max(S.best,S.streak);
+    if(S.streak%7===0&&S.fz<2){S.fz++;Z.gotFz=true}
+  }
+  save();Z.phase='done';renderOv();
+}
+
+/* ---------- tip sheet ---------- */
+function openTip(id){
+  var t=TBY[id];if(!t)return;
+  if(!S.tips[id]){S.tips[id]={d:today(),ok:null};save()}
+  Z={tip:id,ans:null};renderTip();
+}
+function renderTip(){
+  var t=TBY[Z.tip],ov=document.getElementById('ov');ov.hidden=false;
+  var h='<div class="ovi"><div class="ovh"><button class="x" data-a="close" aria-label="閉じる">'+IC.x+'</button><span class="muted">'+esc(t[1])+'</span></div><h2 style="font-family:var(--serif);font-size:24px;margin-bottom:10px">'+esc(t[2])+'</h2><p class="tipb">'+esc(t[3])+'</p><div class="card" style="margin-top:18px"><p class="muted">〇✕クイズ</p><p style="font-weight:600;margin:4px 0 10px">'+esc(t[4])+'</p>';
+  if(Z.ans===null)h+='<div class="row"><button class="btn" data-a="tf" data-id="1" style="margin:0">〇</button><button class="btn" data-a="tf" data-id="0" style="margin:0">✕</button></div>';
+  else h+='<div class="fb"><b>'+(Z.ans.ok?'正解':'不正解')+'：答えは'+(t[5]?'〇':'✕')+'</b>'+esc(t[6])+'</div>';
+  h+='</div></div>';ov.innerHTML=h;ov.scrollTop=0;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,id=b.dataset.id;
+  if(a==='tab'){tab=id;resetArmed=false;note='';render();window.scrollTo(0,0)}
+  else if(a==='start')startSession(NORMAL);
+  else if(a==='mini')startSession(MINI);
+  else if(a==='extra')startSession(EXTRA);
+  else if(a==='unit'){openUnit=openUnit===id?null:id;render()}
+  else if(a==='cat'){cat=id;render()}
+  else if(a==='say')say(BY[id].zh);
+  else if(a==='lnext'){Z.li++;if(Z.li>=Z.nw.length)buildQ();renderOv()}
+  else if(a==='ans')answer(id);
+  else if(a==='qnext'){Z.qi++;Z.ans=null;if(Z.qi>=Z.q.length)finish();else renderOv()}
+  else if(a==='close'){try{speechSynthesis.cancel()}catch(x){}Z=null;renderOv();render()}
+  else if(a==='tip')openTip(id);
+  else if(a==='tf'){var t=TBY[Z.tip],ok=(id==='1')===t[5];Z.ans={ok:ok};S.tips[Z.tip].ok=ok;save();renderTip()}
+  else if(a==='copy'){
+    var txt=JSON.stringify(S);
+    var done=function(){note='コピーしました。';render()},fail=function(){note='コピーできませんでした。下の欄に表示した内容を手動でコピーしてください。';render();var ta=document.getElementById('imp');if(ta){ta.value=txt}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fail);else fail();
+  }
+  else if(a==='restore'){
+    var v=document.getElementById('imp').value.trim();
+    try{var o=JSON.parse(v);if(!o||typeof o.cards!=='object'||typeof o.days!=='object')throw 0;S=Object.assign(blank(),o);save();note='復元しました。';render()}
+    catch(x){note='読み込めませんでした。コピーした内容をそのまま貼り付けてください。';render()}
+  }
+  else if(a==='reset1'){resetArmed=true;render()}
+  else if(a==='reset2'){S=blank();save();resetArmed=false;note='';render()}
+});
+document.addEventListener('change',function(e){if(e.target.id==='trip'){S.trip=e.target.value;save();render()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!Z)render()});
+
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+})();
+</script>
+</body>
+</html>
