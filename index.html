@@ -112,6 +112,7 @@ nav button.on{color:var(--accent)}
 .opt .s{display:block;font-size:12px;color:var(--muted)}
 .opt.ok{border-color:var(--jade);background:color-mix(in srgb,var(--jade) 16%,var(--surface))}
 .opt.ng{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.tin{display:block;width:100%;border:2px solid var(--line);background:var(--surface);color:inherit;border-radius:12px;padding:14px;font-size:20px;margin:10px 0 4px}
 .fb{border-radius:12px;padding:12px 14px;margin:6px 0 4px;background:var(--soft)}
 .fb b{display:block}
 .done{text-align:center;padding:36px 8px}
@@ -134,11 +135,14 @@ nav button.on{color:var(--accent)}
 
 /* ---------- content ---------- */
 var UNITS=[
+{id:'pinyin',name:'ピンインと声調',sub:'音の土台・まず最初に'},
 {id:'greet',name:'あいさつ',sub:'最初の一言'},
 {id:'intro',name:'自己紹介と聞き返し',sub:'通じないときの保険'},
+{id:'air',name:'空港・入国',sub:'到着から外へ出るまで'},
 {id:'money',name:'数字とお金',sub:'値段・QR決済'},
 {id:'food',name:'レストラン',sub:'注文から会計まで'},
 {id:'move',name:'移動',sub:'地下鉄・タクシー'},
+{id:'sign',name:'看板・表記',sub:'簡体字を読む'},
 {id:'hotel',name:'ホテル',sub:'チェックインなど'},
 {id:'shop',name:'買い物',sub:'見る・試す・断る'},
 {id:'sight',name:'観光',sub:'入場・写真'},
@@ -146,6 +150,9 @@ var UNITS=[
 {id:'friend',name:'友達と会う',sub:'再会・雑談'}
 ];
 var RAW={
+pinyin:[["妈","mā","母【第1声】","高く平らに伸ばす"],["麻","má","麻【第2声】","「えっ？」と聞き返すように上げる"],["马","mǎ","馬【第3声】","低く下げて抑える。単独では最後に少し戻す"],["骂","mà","罵る【第4声】","「ハイ！」と一気に下げる"],["买","mǎi","買う","mǎi（買う）と mài（売る）は声調だけが違う"],["卖","mài","売る","買いと売りを取り違えない"],["四","sì","4（s）","s は舌先を歯の裏に近づける"],["十","shí","10（sh）","sh は舌を巻く。sì と shí を聞き違えると値段を誤る"],["七","qī","7（q）","q は唇を横に引いて出す"],["吃","chī","食べる（ch）","ch は舌を巻いて息を強く出す"],["去","qù","行く（ü）","q のあとの u は実際は ü。唇をすぼめて「イ」と言う"],["鱼","yú","魚（ü）","「ユ」ではなく、唇をすぼめた「イ」に近い"],["在","zài","いる・ある（z）","z は舌先を歯の裏に近づける"],["知道","zhīdào","知っている（zh）","zh は舌を巻く。z との違いを意識する"],["水","shuǐ","水（3声）"],["睡","shuì","眠る（4声）","shuǐ（水）と shuì（眠る）は声調だけが違う"],["热","rè","暑い・熱い（r）","r は日本語のラ行ではない。舌を巻いて軽く震わせる"],["不是","bú shì","〜ではありません（変調）","不 bù は、後ろが4声のとき bú になる"],["很好","hěn hǎo","とても良い（3声連続）","3声が続くと前の3声は2声になる（hén hǎo のように発音）"],["一个","yí ge","1つ（変調）","一 yī は、後ろが4声のとき yí になる"]],
+air:[["请出示护照","qǐng chūshì hùzhào","パスポートを見せてください","护照は護照の簡体字"],["来中国的目的是什么？","lái Zhōngguó de mùdì shì shénme?","中国に来た目的は何ですか","入国審査で聞かれうる質問"],["我是来旅游的","wǒ shì lái lǚyóu de","観光で来ました"],["我来看朋友","wǒ lái kàn péngyou","友達に会いに来ました"],["你住在哪里？","nǐ zhù zài nǎlǐ?","どこに泊まりますか"],["我住在酒店","wǒ zhù zài jiǔdiàn","ホテルに泊まります"],["我住五天","wǒ zhù wǔ tiān","5日間滞在します","数字は日数に入れ替える"],["有回程机票吗？","yǒu huíchéng jīpiào ma?","帰りの航空券はありますか","画面ですぐ見せられるよう準備しておく"],["我没有要申报的东西","wǒ méiyǒu yào shēnbào de dōngxi","申告するものはありません","税関で"],["我的行李没到","wǒ de xíngli méi dào","荷物が届いていません"],["哪里可以换钱？","nǎlǐ kěyǐ huànqián?","両替はどこでできますか"],["出租车乘车点在哪儿？","chūzūchē chéngchēdiǎn zài nǎr?","タクシー乗り場はどこですか"],["去地铁站怎么走？","qù dìtiězhàn zěnme zǒu?","地下鉄の駅へはどう行きますか"],["我要办理登机手续","wǒ yào bànlǐ dēngjī shǒuxù","搭乗手続きをしたいです","帰りの空港で"],["登机口在哪儿？","dēngjīkǒu zài nǎr?","搭乗口はどこですか"],["我想要靠窗的座位","wǒ xiǎng yào kào chuāng de zuòwèi","窓側の席がいいです"],["这个可以带上飞机吗？","zhège kěyǐ dài shàng fēijī ma?","これは機内に持ち込めますか"]],
+sign:[["出口","chūkǒu","出口","日本語と同じ形"],["入口","rùkǒu","入口","日本語と同じ形"],["地铁","dìtiě","地下鉄","铁は鉄の簡体字"],["安检","ānjiǎn","保安検査","检は検の簡体字。空港や地下鉄の入口にある"],["换乘","huànchéng","乗り換え","换は換の簡体字"],["售票处","shòupiàochù","切符売り場","处は処の簡体字"],["扫码","sǎomǎ","QRコードを読み取る","码は碼の簡体字。支払い画面でよく見る"],["免费","miǎnfèi","無料","费は費の簡体字"],["营业时间","yíngyè shíjiān","営業時間","营は営の簡体字"],["禁止吸烟","jìnzhǐ xīyān","禁煙","烟は煙の簡体字。タバコのこと"],["紧急出口","jǐnjí chūkǒu","非常口","紧は緊の簡体字"],["推 / 拉","tuī / lā","押す／引く","ドアの表示"],["洗手间","xǐshǒujiān","トイレ（表示）","卫生间・厕所とも書かれる"],["小心","xiǎoxīn","注意・気をつけて","足元注意などの掲示に付く"],["禁止入内","jìnzhǐ rùnèi","立入禁止"]],
 greet:[['你好','nǐ hǎo','こんにちは'],['谢谢','xièxie','ありがとう'],['不客气','bú kèqi','どういたしまして'],['对不起','duìbuqǐ','ごめんなさい'],['没关系','méi guānxi','大丈夫です・気にしないで'],['再见','zàijiàn','さようなら']],
 intro:[['我是日本人','wǒ shì Rìběnrén','私は日本人です'],['我叫＿＿','wǒ jiào ＿＿','私は＿＿といいます','名前を入れて言う'],['我是研究生','wǒ shì yánjiūshēng','私は大学院生です'],['我会一点儿中文','wǒ huì yìdiǎnr Zhōngwén','中国語を少し話せます'],['请说慢一点儿','qǐng shuō màn yìdiǎnr','もう少しゆっくり話してください'],['请再说一遍','qǐng zài shuō yí biàn','もう一度言ってください'],['我听不懂','wǒ tīng bu dǒng','聞いても分かりません']],
 money:[['一、二、三、四、五','yī, èr, sān, sì, wǔ','1・2・3・4・5'],['六、七、八、九、十','liù, qī, bā, jiǔ, shí','6・7・8・9・10'],['多少钱？','duōshao qián?','いくらですか'],['太贵了','tài guì le','高すぎます'],['可以便宜一点儿吗？','kěyǐ piányi yìdiǎnr ma?','少し安くなりますか'],['可以用支付宝吗？','kěyǐ yòng Zhīfùbǎo ma?','Alipayは使えますか'],['可以刷卡吗？','kěyǐ shuā kǎ ma?','カードは使えますか'],['三十块','sānshí kuài','30元','話し言葉では「元」を「块」と言う']],
@@ -312,6 +319,7 @@ function vToday(){
 }
 function vLearn(){
   var h='<div class="top"><h1>中国語</h1><span class="cd">'+Object.keys(S.cards).length+'/'+CARDS.length+'語</span></div>';
+  h+='<div class="card"><h2>ピンイン入力練習</h2><p class="muted">iPhoneのピンインキーボードで、日本語の意味から中国語を打つ練習です。学んだフレーズから6問。</p><button class="btn" data-a="typing">入力練習を始める</button><p class="muted" style="margin-top:10px">キーボードの追加：設定 → 一般 → キーボード → キーボード → 新しいキーボードを追加 → 中国語（簡体字）→「ピンイン - QWERTY」。入力中は地球儀キーで切り替えます。</p></div>';
   UNITS.forEach(function(u){
     var cs=CARDS.filter(function(c){return c.u===u.id}),ln=cs.filter(function(c){return S.cards[c.id]}).length,ms=cs.filter(function(c){return S.cards[c.id]&&S.cards[c.id].box>=4}).length;
     h+='<div class="card unit"><button data-a="unit" data-id="'+u.id+'"><span class="t"><span>'+esc(u.name)+'</span><span class="muted">'+ln+'/'+cs.length+'</span></span><span class="muted">'+esc(u.sub)+'・定着'+ms+'</span><span class="bar" style="display:block"><i style="width:'+Math.round(ln/cs.length*100)+'%"></i></span></button>';
@@ -376,21 +384,66 @@ function mk(c,type){
   var ds=same.concat(oth).slice(0,3),opts=shuffle([c].concat(ds));
   return {cid:c.id,type:type,opts:opts.map(function(x){return x.id}),retry:false};
 }
+
+/* ---------- typing practice (iPhone pinyin keyboard) ---------- */
+var T=null;
+function stripTone(x){return x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ü/g,'v').toLowerCase().replace(/[^a-z]/g,'')}
+function normZh(x){return x.replace(/[\s，。？！、,.?!　\/＿]/g,'')}
+function startTyping(){
+  var learned=CARDS.filter(function(c){return S.cards[c.id]&&c.u!=='pinyin'&&c.u!=='sign'&&c.zh.indexOf('＿')<0&&c.zh.indexOf('/')<0});
+  var pool=learned.length>=4?learned:CARDS.filter(function(c){return (c.u==='greet'||c.u==='intro'||c.u==='air')&&c.zh.indexOf('＿')<0});
+  T={q:shuffle(pool.slice()).slice(0,6),i:0,ans:null,hint:false,cor:0,tot:0,fb:''};
+  renderT();
+}
+function renderT(){
+  var ov=document.getElementById('ov');ov.hidden=false;
+  var h='<div class="ovi">';
+  if(T.i>=T.q.length){
+    h+=head(100)+'<div class="done"><div class="muted">入力練習</div><p style="margin-top:18px">'+T.cor+'/'+T.tot+'問 漢字で入力できました</p><p class="muted" style="margin-top:10px">連続記録には影響しません。</p></div><div class="sp"></div><button class="btn primary" data-a="close">閉じる</button></div>';
+    ov.innerHTML=h;return;
+  }
+  var c=T.q[T.i];
+  h+=head(Math.round(T.i/T.q.length*100))+'<div class="q"><div class="pr"><div class="lab">中国語で入力 '+(T.i+1)+'/'+T.q.length+'</div><div class="jp">'+esc(c.ja)+'</div>'+(T.hint?'<div class="py">'+esc(c.py)+'</div>':'')+'</div>';
+  if(!T.ans){
+    h+='<input id="ti" class="tin" lang="zh-CN" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="ピンインで打って、候補から漢字を選ぶ">'
+      +'<button class="btn primary" data-a="tcheck">答え合わせ</button>'
+      +(T.hint?'':'<button class="btn" data-a="thint">ピンインを見る</button>');
+  }else{
+    h+='<div class="fb"><b>'+esc(T.fb)+'</b><br>あなたの入力：<span lang="zh-CN">'+esc(T.ans.v||'（空）')+'</span><br>答え：<span lang="zh-CN">'+esc(c.zh)+'</span>　'+esc(c.py)+'</div>'
+      +'<button class="btn primary" data-a="tnext">'+(T.i+1<T.q.length?'次へ':'結果を見る')+'</button>';
+  }
+  h+='</div></div>';
+  ov.innerHTML=h;
+  if(!T.ans){var el=document.getElementById('ti');if(el)setTimeout(function(){try{el.focus()}catch(x){}},50)}
+}
+function tCheck(){
+  var el=document.getElementById('ti'),v=el?el.value.trim():'',c=T.q[T.i];
+  if(!v)return;
+  T.tot++;
+  var ok=normZh(v)===normZh(c.zh);
+  if(ok){T.cor++;T.fb='正解'}
+  else if(/^[A-Za-züÜ\s]+$/.test(v)&&stripTone(v)===stripTone(c.py)){T.fb='ピンインは合っています。キーボードの候補から漢字を選んで確定しましょう'}
+  else T.fb='不正解';
+  T.ans={v:v,ok:ok};renderT();
+}
+
 function startSession(cfg){
   var p=pick(cfg);
   Z={cfg:cfg,nw:p.nw,rv:p.rv,phase:p.nw.length?'learn':'quiz',li:0,q:[],qi:0,wrong:{},ans:null,tot:0,cor:0};
   if(Z.phase==='quiz')buildQ();
   renderOv();
 }
+function ft(c,t){return c.u==='pinyin'?(audioOK()?'listen':'ja2zh'):t}
 function buildQ(){
   var q=[];
-  Z.nw.forEach(function(c){q.push(mk(c,'zh2ja'));if(Z.cfg.two)q.push(mk(c,audioOK()?'listen':'ja2zh'))});
-  Z.rv.forEach(function(c){var ty=['zh2ja','ja2zh'];if(audioOK())ty.push('listen');q.push(mk(c,ty[Math.floor(Math.random()*ty.length)]))});
+  Z.nw.forEach(function(c){q.push(mk(c,ft(c,'zh2ja')));if(Z.cfg.two)q.push(mk(c,audioOK()?'listen':'ja2zh'))});
+  Z.rv.forEach(function(c){var ty=['zh2ja','ja2zh'];if(audioOK())ty.push('listen');q.push(mk(c,ft(c,ty[Math.floor(Math.random()*ty.length)])))});
   Z.q=shuffle(q);Z.qi=0;Z.phase='quiz';Z.ans=null;
 }
 function head(prog){return '<div class="ovh"><button class="x" data-a="close" aria-label="閉じる">'+IC.x+'</button><div class="prog"><i style="width:'+prog+'%"></i></div></div>'}
 function renderOv(){
   var ov=document.getElementById('ov');
+  if(T){renderT();return}
   if(!Z){ov.hidden=true;ov.innerHTML='';return}
   ov.hidden=false;
   var h='<div class="ovi">';
@@ -400,7 +453,7 @@ function renderOv(){
   }else if(Z.phase==='quiz'){
     var q=Z.q[Z.qi],c2=BY[q.cid];
     h+=head(Math.round(Z.qi/Z.q.length*100))+'<div class="q"><div class="pr">';
-    if(q.type==='zh2ja')h+='<div class="lab">意味は？</div><div class="big" lang="zh-CN">'+esc(c2.zh)+'</div><div class="py">'+esc(c2.py)+'</div>';
+    if(q.type==='zh2ja')h+='<div class="lab">意味は？</div><div class="big" lang="zh-CN">'+esc(c2.zh)+'</div>'+(c2.u==='sign'?'':'<div class="py">'+esc(c2.py)+'</div>');
     else if(q.type==='ja2zh')h+='<div class="lab">中国語は？</div><div class="jp">'+esc(c2.ja)+'</div>';
     else h+='<div class="lab">聞こえた意味は？</div><button class="spk" style="width:64px;height:64px;margin:0 auto;display:grid" data-a="say" data-id="'+c2.id+'" aria-label="もう一度聞く">'+IC.spk+'</button>';
     h+='</div>';
@@ -429,7 +482,7 @@ function answer(id){
   var q=Z.q[Z.qi];if(Z.ans)return;
   var ok=id===q.cid;Z.ans={ch:id,ok:ok};
   if(!q.retry){Z.tot++;if(ok)Z.cor++}
-  if(!ok){Z.wrong[q.cid]=true;if(!q.retry){var r=mk(BY[q.cid],'zh2ja');r.retry=true;Z.q.push(r)}}
+  if(!ok){Z.wrong[q.cid]=true;if(!q.retry){var r=mk(BY[q.cid],ft(BY[q.cid],'zh2ja'));r.retry=true;Z.q.push(r)}}
   renderOv();say(BY[q.cid].zh);
 }
 function finish(){
@@ -463,6 +516,7 @@ function renderTip(){
 }
 
 /* ---------- events ---------- */
+document.addEventListener('keydown',function(e){if(T&&!T.ans&&e.key==='Enter'&&e.target&&e.target.id==='ti'&&!e.isComposing){e.preventDefault();tCheck()}});
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-a]');if(!b)return;
   var a=b.dataset.a,id=b.dataset.id;
@@ -476,7 +530,11 @@ document.addEventListener('click',function(e){
   else if(a==='lnext'){Z.li++;if(Z.li>=Z.nw.length)buildQ();renderOv()}
   else if(a==='ans')answer(id);
   else if(a==='qnext'){Z.qi++;Z.ans=null;if(Z.qi>=Z.q.length)finish();else renderOv()}
-  else if(a==='close'){try{speechSynthesis.cancel()}catch(x){}Z=null;renderOv();render()}
+  else if(a==='close'){try{speechSynthesis.cancel()}catch(x){}Z=null;T=null;renderOv();render()}
+  else if(a==='typing')startTyping();
+  else if(a==='tcheck')tCheck();
+  else if(a==='tnext'){T.i++;T.ans=null;T.fb='';T.hint=false;renderT()}
+  else if(a==='thint'){T.hint=true;renderT()}
   else if(a==='tip')openTip(id);
   else if(a==='tf'){var t=TBY[Z.tip],ok=(id==='1')===t[5];Z.ans={ok:ok};S.tips[Z.tip].ok=ok;save();renderTip()}
   else if(a==='copy'){
