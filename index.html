@@ -125,6 +125,9 @@ nav button.on{color:var(--accent)}
 <div id="app"></div>
 <nav><div id="tabs"></div></nav>
 <div id="ov" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (function(){
 'use strict';
@@ -205,10 +208,11 @@ function parse(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2
 function today(){return fmt(new Date())}
 function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return fmt(d)}
 function diff(a,b){return Math.round((parse(b)-parse(a))/864e5)}
-function blank(){return {v:1,trip:'',cards:{},days:{},frozen:[],tips:{},streak:0,best:0,last:'',proc:'',fz:0}}
+function blank(){return {v:1,u:0,trip:'',cards:{},days:{},frozen:[],tips:{},streak:0,best:0,last:'',proc:'',fz:0}}
 function load(){try{var j=localStorage.getItem(KEY);if(j)return Object.assign(blank(),JSON.parse(j))}catch(e){}return blank()}
 var S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.u=Date.now();persist();cloudPush()}
 function rollover(){
   var t=today(),y=addDays(t,-1);
   if(!S.last){S.proc=y;return}
@@ -216,10 +220,41 @@ function rollover(){
   while(d<=y){
     if(S.days[d]&&S.days[d].done){d=addDays(d,1);continue}
     if(S.fz>0){S.fz--;S.frozen.push(d);S.frozen=S.frozen.slice(-90)}
-    else{S.streak=0;S.proc=y;save();return}
+    else{S.streak=0;S.proc=y;persist();return}
     d=addDays(d,1);
   }
-  S.proc=y;save();
+  S.proc=y;persist();
+}
+
+/* ---------- cloud sync (Firebase) ---------- */
+var FB={apiKey:"AIzaSyD_aZt69Zwqzl-5JevdBLC7K6Y4dxxPz7U",authDomain:"shanghai-daily.firebaseapp.com",projectId:"shanghai-daily",storageBucket:"shanghai-daily.firebasestorage.app",messagingSenderId:"552193586203",appId:"1:552193586203:web:e06db764ba1b67ce4034be"};
+var cloud={ok:false,user:null,msg:''},fdb=null,fauth=null,pushT=null;
+function cloudInit(){
+  if(typeof firebase==='undefined'){cloud.msg='オフラインのため、クラウド同期は使えません。';return}
+  try{
+    firebase.initializeApp(FB);fauth=firebase.auth();fdb=firebase.firestore();cloud.ok=true;
+    fauth.onAuthStateChanged(function(u){cloud.user=u;if(u)cloudSync();else if(!Z)render()});
+    fauth.getRedirectResult().catch(function(e){cloud.msg='ログインに失敗しました（'+(e&&e.code||'')+'）';if(!Z)render()});
+  }catch(e){cloud.msg='同期を開始できませんでした。'}
+}
+function cloudRef(){return fdb.collection('users').doc(cloud.user.uid)}
+function cloudSync(){
+  cloudRef().get().then(function(s){
+    if(s.exists&&s.data().json){
+      var r=JSON.parse(s.data().json);
+      if((r.u||0)>(S.u||0)){S=Object.assign(blank(),r);persist();cloud.msg='クラウドの記録を読み込みました。';if(!Z)render();return}
+    }
+    cloudPushNow();cloud.msg='同期しました。';if(!Z)render();
+  }).catch(function(){cloud.msg='同期に失敗しました。';if(!Z)render()});
+}
+function cloudPushNow(){if(!cloud.user||!fdb)return;cloudRef().set({json:JSON.stringify(S),u:S.u||0}).catch(function(){})}
+function cloudPush(){if(!cloud.user)return;clearTimeout(pushT);pushT=setTimeout(cloudPushNow,1500)}
+function signIn(){
+  var p=new firebase.auth.GoogleAuthProvider();
+  fauth.signInWithPopup(p).catch(function(e){
+    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))fauth.signInWithRedirect(p);
+    else{cloud.msg='ログインに失敗しました（'+(e&&e.code||'')+'）';if(!Z)render()}
+  });
 }
 function isDone(){var d=S.days[today()];return !!(d&&d.done)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -304,6 +339,12 @@ function vLog(){
   for(var i=0;i<35;i++){var d=addDays(start,i);if(d>t){h+='<i class="x"></i>';continue}h+='<i class="'+(S.days[d]&&S.days[d].done?'d':S.frozen.indexOf(d)>=0?'f':'')+(d===t?' t':'')+'"></i>'}
   h+='</div><p class="muted" style="margin-top:8px">緑は達成、破線はお休み券で守った日。</p></div>';
   h+='<div class="card"><h2>出発日</h2><input type="date" id="trip" value="'+esc(S.trip)+'" aria-label="出発日"></div>';
+  h+='<div class="card"><h2>クラウド同期</h2>';
+  if(!cloud.ok)h+='<p class="muted">'+esc(cloud.msg||'利用できません。')+'</p>';
+  else if(cloud.user)h+='<p class="muted">'+esc(cloud.user.email||'')+' でログイン中。記録は自動で保存されます。</p><button class="btn" data-a="signout">ログアウト</button>';
+  else h+='<p class="muted">Googleでログインすると、記録がクラウドに保存され、機種変更後も引き継げます。</p><button class="btn primary" data-a="signin">Googleでログイン</button>';
+  if(cloud.ok&&cloud.msg)h+='<p class="muted" style="margin-top:6px">'+esc(cloud.msg)+'</p>';
+  h+='</div>';
   h+='<div class="card"><h2>バックアップ</h2><p class="muted">端末の記録を消すと戻せません。機種変更の前にコピーしてください。</p><button class="btn" data-a="copy">記録をコピー</button><textarea id="imp" placeholder="コピーした記録をここに貼り付け" aria-label="復元用"></textarea><button class="btn" data-a="restore">貼り付けた記録で復元</button><p class="muted" id="note">'+esc(note)+'</p></div>';
   h+='<div class="card"><h2>リセット</h2>'+(resetArmed?'<p class="muted">全ての記録が消えます。</p><button class="btn primary" data-a="reset2">本当に削除する</button>':'<button class="btn" data-a="reset1">全ての記録を削除</button>')+'</div>';
   return h;
@@ -448,6 +489,8 @@ document.addEventListener('click',function(e){
     try{var o=JSON.parse(v);if(!o||typeof o.cards!=='object'||typeof o.days!=='object')throw 0;S=Object.assign(blank(),o);save();note='復元しました。';render()}
     catch(x){note='読み込めませんでした。コピーした内容をそのまま貼り付けてください。';render()}
   }
+  else if(a==='signin')signIn();
+  else if(a==='signout'){fauth.signOut().then(function(){cloud.msg='ログアウトしました。記録はこの端末に残ります。';render()})}
   else if(a==='reset1'){resetArmed=true;render()}
   else if(a==='reset2'){S=blank();save();resetArmed=false;note='';render()}
 });
@@ -455,6 +498,7 @@ document.addEventListener('change',function(e){if(e.target.id==='trip'){S.trip=e
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!Z)render()});
 
 render();
+cloudInit();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
 </script>
